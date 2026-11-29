@@ -13,7 +13,9 @@ uniform mat4 ProjMat;
 
 out vec4 fragColor;
 
-vec4 colors[9] = vec4[](
+// const: lets the driver keep these tables in constant memory instead of
+// rebuilding them for every pixel the shader touches.
+const vec4 colors[9] = vec4[](
     vec4(0),
     vec4(50, 50, 50, 255) / 255,
     vec4(235, 235, 235, 235) / 255,
@@ -25,7 +27,7 @@ vec4 colors[9] = vec4[](
     vec4(46, 63, 71, 210) / 255
 );
 
-int bitmap[64] = int[](
+const int bitmap[64] = int[](
     0, 0, 2, 2, 2, 2, 2, 2,
     0, 2, 2, 2, 2, 2, 2, 2,
     2, 2, 2, 1, 1, 1, 1, 1,
@@ -46,9 +48,8 @@ void main() {
 
     fragColor = color * ColorModulator;
 
-     if (ProjMat[3][0] == -1.0 && color.g*255.0 == 16.0 && color.b*255.0 == 16.0 && color.r*255.0 == 16.0){
-        discard;
-    }
+    // (The screen-background discard that used to be here now happens in the
+    // vertex shader, which collapses that quad before any pixels are shaded.)
 
     if (flatCorner != vec2(-1))
     {
@@ -96,6 +97,6 @@ void main() {
             col = colors[8];
 
         fragColor = col;
-        
+
     }
 }
