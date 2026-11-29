@@ -50,4 +50,12 @@ void main() {
     
         gl_Position = ProjMat * ModelViewMat * vec4(Pos, 1);
     }
+
+    // Remove the dark background Minecraft draws behind open screens.
+    // 1.20.4 draws it as a gradient from 0xC0101010 to 0xD0101010. Vertex colors are exact
+    // here, and collapsing the quad means the fragment shader never runs for it.
+    ivec4 c = ivec4(round(Color * 255.0));
+    if (ProjMat[3][0] == -1.0 && c.rgb == ivec3(16) && (c.a == 192 || c.a == 208)) {
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    }
 }
